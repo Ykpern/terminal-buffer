@@ -8,20 +8,28 @@ Terminals are stateful because the same character stream can overwrite a line, w
 
 The screen model consumes text chunks and exposes current rows and cursor state. The scrollback engine keeps bounded line history in a deque; carriage returns reset the column, newlines append a row and printable characters overwrite or extend the line. Paging selects a viewport without discarding prior rows.
 
+### Character stream and scrollback
+
+The scrollback engine interprets the stream one character at a time and keeps bounded rows separate from viewport selection.
+
 ```mermaid
 flowchart TD
-    A["Screen size and text chunks"]
-    B["Replay cursor and screen updates"]
-    C["Maintain scrollback history"]
-    D["Visible rows and cursor state"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Viewport size and text chunks"] --> B{"Next character?"}
+    B -->|No| J["Select last visible rows"]
+    B -->|Yes| C{"Character kind"}
+    C -->|Newline| D["Append new row and reset column"]
+    C -->|Carriage return| E["Reset cursor column"]
+    C -->|Printable| F{"Cursor reached width?"}
+    C -->|Other control| B
+    F -->|Yes| G["Append wrapped row"]
+    F -->|No| H["Write or overwrite character"]
+    G --> H
+    H --> I["Advance cursor column"]
+    I --> B
+    D --> B
+    E --> B
+    J --> K["Report viewport and retained scrollback"]
 ```
-
-The two branches use the same input. `scrollback_engine.py` contributes its own findings to the report assembled by `screen_replay.py`, so the results can be inspected side by side.
 
 ## Getting started
 
