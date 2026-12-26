@@ -1,0 +1,28 @@
+[
+  {
+    "id": "baseline",
+    "scenario": {
+      "width": 5,
+      "height": 2,
+      "chunks": [
+        "hello",
+        "!\n",
+        "abc",
+        "\rX"
+      ]
+    }
+  },
+  {
+    "id": "repeat",
+    "scenario": {
+      "width": 5,
+      "height": 2,
+      "chunks": [
+        "hello",
+        "!\n",
+        "abc",
+        "\rX"
+      ]
+    }
+  }
+]
